@@ -47,9 +47,9 @@ from cmih_mpm import viz
 COMMODITY = "Li"
 
 # STUDY_AREA = (min_lon, min_lat, max_lon, max_lat) in degrees (WGS84).
-# Example below ~ Marlagalla-Allapatna area, Mandya district, Karnataka
-# (India's confirmed lithium pegmatite occurrence). Replace with your area.
-STUDY_AREA_LONLAT = (76.75, 12.55, 77.05, 12.80)
+# Nellore
+# (India's confirmed lithium pegmatite occurrence).
+STUDY_AREA_LONLAT = (79.55, 14.02, 79.96, 14.95)
 
 # UTM_EPSG: the projected (metre) coordinate system for your longitude.
 #   India longitude band -> UTM zone -> EPSG
@@ -58,7 +58,7 @@ STUDY_AREA_LONLAT = (76.75, 12.55, 77.05, 12.80)
 #     78 - 84 E ......... 44N .... 32644   (Chhattisgarh, Telangana)
 #     84 - 90 E ......... 45N .... 32645   (Jharkhand, Bihar mica belt)
 #     90 - 96 E ......... 46N .... 32646
-UTM_EPSG = "EPSG:32643"
+UTM_EPSG = "EPSG:32644"
 
 # CELL_M: analysis pixel size in metres (200 m is a good default; 100 m finer).
 CELL_M = 200.0
@@ -89,6 +89,17 @@ def export_geotiff(pmap, grid, path):
                        crs=grid.crs, transform=Affine(*grid.transform)) as dst:
         dst.write(pmap.astype("float32"), 1)
         dst.set_band_description(1, f"{COMMODITY} pegmatite prospectivity")
+                         
+def fetch_dem(bbox_lonlat, api_key, out="data/dem.tif"):
+  w, s, e, n = bbox_lonlat[0], bbox_lonlat[1], bbox_lonlat[2], bbox_lonlat[3]
+  url = (
+      "https://portal.opentopography.org/API/globaldem?"
+      f"demtype=COP30&south={s}&north={n}&west={w}&east={e}"
+      f"&outputFormat=GTiff&API_Key={9ef21e92ce2ed4e24b2893b3f5168a40}"
+  )
+  os.makedirs("data", exist_ok=True)
+  urllib.request.urlretrieve(url, out)
+  print("DEM saved to", out)
 
 
 def main():
